@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Interaktif Sederhana Siklus Krebs</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      color: #14532d;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      color: #475569;
+      margin-top: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      margin-bottom: 24px;
+    }
+
+    .simulation-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .control-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #164e63;
+    }
+
+    .value {
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 999px;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #16a34a;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+      background: #f8fafc;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    .btn-reset {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .btn-optimal {
+      background: #bbf7d0;
+      color: #14532d;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      transition: 0.25s ease;
+    }
+
+    .result-box strong {
+      display: block;
+      font-size: 1.6rem;
+      color: #0369a1;
+      transition: 0.25s ease;
+    }
+
+    .result-box span {
+      color: #475569;
+      font-size: 0.95rem;
+    }
+
+    .result-box.highlight {
+      background: #fef9c3;
+      border-color: #facc15;
+      transform: scale(1.04);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+
+    .result-box.highlight strong {
+      color: #854d0e;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      font-weight: bold;
+    }
+
+    .status.good {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .status.warning {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .status.bad {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .limiter {
+      margin-top: 12px;
+      padding: 14px;
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      border-radius: 10px;
+    }
+
+    .cycle-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 18px 0 28px;
+    }
+
+    .cycle {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle, #f0fdf4 0%, #dcfce7 62%, #bbf7d0 100%);
+      transition: 0.35s ease;
+    }
+
+    .cycle-ring {
+      position: absolute;
+      inset: 12px;
+      border: 10px solid #86efac;
+      border-top-color: #15803d;
+      border-right-color: #22c55e;
+      border-radius: 50%;
+    }
+
+    .cycle-ring::after {
+      content: "→";
+      position: absolute;
+      top: -38px;
+      right: 18px;
+      font-size: 44px;
+      color: #15803d;
+      transform: rotate(25deg);
+    }
+
+    .cycle-text {
+      text-align: center;
+      font-weight: bold;
+      color: #14532d;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 50%;
+      padding: 30px 24px;
+      z-index: 2;
+      box-shadow: inset 0 0 12px rgba(34, 197, 94, 0.18);
+    }
+
+    .stage {
+      position: absolute;
+      z-index: 3;
+      background: #ffffff;
+      color: #166534;
+      border: 2px solid #86efac;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      transition: 0.3s ease;
+    }
+
+    .stage-1 {
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .stage-2 {
+      top: 62px;
+      right: -12px;
+    }
+
+    .stage-3 {
+      bottom: 48px;
+      right: -6px;
+    }
+
+    .stage-4 {
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .stage-5 {
+      bottom: 48px;
+      left: -8px;
+    }
+
+    .stage-6 {
+      top: 62px;
+      left: -12px;
+    }
+
+    .cycle.active .cycle-ring {
+      animation: rotateCycle 8s linear infinite;
+    }
+
+    .cycle.active .stage {
+      animation: stagePulse 3.6s ease-in-out infinite;
+    }
+
+    .cycle.active .stage-1 {
+      animation-delay: 0s;
+    }
+
+    .cycle.active .stage-2 {
+      animation-delay: 0.6s;
+    }
+
+    .cycle.active .stage-3 {
+      animation-delay: 1.2s;
+    }
+
+    .cycle.active .stage-4 {
+      animation-delay: 1.8s;
+    }
+
+    .cycle.active .stage-5 {
+      animation-delay: 2.4s;
+    }
+
+    .cycle.active .stage-6 {
+      animation-delay: 3s;
+    }
+
+    .cycle.stopped {
+      opacity: 0.45;
+      filter: grayscale(0.7);
+    }
+
+    .cycle.stopped .cycle-ring,
+    .cycle.stopped .stage {
+      animation: none;
+    }
+
+    .cycle.optimal {
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.65), 0 0 56px rgba(59, 130, 246, 0.22);
+    }
+
+    .cycle.optimal .cycle-ring {
+      border-top-color: #facc15;
+      border-right-color: #22c55e;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.38);
+    }
+
+    .image-card {
+      overflow: hidden;
+    }
+
+    .image-card h2 {
+      color: #14532d;
+      margin-top: 0;
+    }
+
+    .image-wrap {
+      background: linear-gradient(135deg, #f0fdf4, #eff6ff);
+      border: 1px solid #dbeafe;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .krebs-image {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-label {
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      fill: #164e63;
+    }
+
+    .svg-small {
+      font-family: Arial, sans-serif;
+      fill: #475569;
+    }
+
+    .svg-pulse {
+      animation: svgPulse 2.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .svg-float {
+      animation: svgFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes svgPulse {
+      0%, 100% {
+        opacity: 0.75;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes svgFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    @keyframes rotateCycle {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes stagePulse {
+      0%, 70%, 100% {
+        background: #ffffff;
+        color: #166534;
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      }
+      18% {
+        background: #fef08a;
+        color: #854d0e;
+        transform: scale(1.16);
+        box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+      }
+    }
+
+    .explanation h2 {
+      color: #14532d;
+      margin-top: 0;
+    }
+
+    .explanation ul {
+      padding-left: 22px;
+    }
+
+    @media (max-width: 760px) {
+      .simulation-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .container {
+        padding: 16px;
+      }
+
+      .cycle {
+        width: 220px;
+        height: 220px;
+      }
+
+      .stage {
+        font-size: 0.72rem;
+        padding: 4px 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Simulasi Interaktif Sederhana Siklus Krebs</h1>
+      <p class="subtitle">Ubah jumlah bahan dan lihat bagaimana hasil Siklus Krebs berubah secara konseptual.</p>
+    </header>
+
+    <main class="card">
+      <div class="simulation-grid">
+        <section>
+          <h2>Input Simulasi</h2>
+
+          <div class="control-group">
+            <label for="acetyl">
+              Asetil-KoA
+              <span class="value" id="acetylValue">1</span>
+            </label>
+            <input type="range" id="acetyl" min="1" max="5" value="1">
+          </div>
+
+          <div class="control-group">
+            <label for="nad">
+              NAD+
+              <span class="value" id="nadValue">1</span>
+            </label>
+            <input type="range" id="nad" min="1" max="10" value="1">
+          </div>
+
+          <div class="control-group">
+            <label for="fad">
+              FAD
+              <span class="value" id="fadValue">1</span>
+            </label>
+            <input type="range" id="fad" min="1" max="10" value="1">
+          </div>
+
+          <div class="control-group">
+            <label for="oxygen">Oksigen</label>
+            <select id="oxygen">
+              <option value="tersedia">Tersedia</option>
+              <option value="tidak">Tidak tersedia</option>
+            </select>
+          </div>
+
+          <div class="buttons">
+            <button class="btn-reset" id="resetBtn">Reset</button>
+            <button class="btn-optimal" id="optimalBtn">Kondisi Optimal</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Output Dinamis</h2>
+
+          <div class="cycle-visual">
+            <div class="cycle stopped" id="cycleDisplay">
+              <div class="cycle-ring"></div>
+              <div class="stage stage-1">Asetil-KoA</div>
+              <div class="stage stage-2">Sitrat</div>
+              <div class="stage stage-3">NADH</div>
+              <div class="stage stage-4">ATP</div>
+              <div class="stage stage-5">FADH2</div>
+              <div class="stage stage-6">CO2</div>
+              <div class="cycle-text">
+                Siklus<br>Krebs
+              </div>
+            </div>
+          </div>
+
+          <div class="results">
+            <div class="result-box" id="turnsBox">
+              <strong id="turnsOutput">0</strong>
+              <span>Jumlah Putaran</span>
+            </div>
+            <div class="result-box" id="atpBox">
+              <strong id="atpOutput">0</strong>
+              <span>ATP</span>
+            </div>
+            <div class="result-box" id="nadhBox">
+              <strong id="nadhOutput">0</strong>
+              <span>NADH</span>
+            </div>
+            <div class="result-box" id="fadhBox">
+              <strong id="fadhOutput">0</strong>
+              <span>FADH2</span>
+            </div>
+            <div class="result-box" id="co2Box">
+              <strong id="co2Output">0</strong>
+              <span>CO2</span>
+            </div>
+          </div>
+
+          <div class="status" id="statusOutput"></div>
+          <div class="limiter" id="limiterOutput"></div>
+        </section>
+      </div>
+    </main>
+
+    <section class="card explanation">
+      <h2>Penjelasan Singkat</h2>
+      <p>
+        Siklus Krebs adalah tahap respirasi sel yang membantu menghasilkan energi dari Asetil-KoA.
+        Dalam simulasi sederhana ini, setiap 1 putaran membutuhkan:
+      </p>
+      <ul>
+        <li>1 Asetil-KoA</li>
+        <li>3 NAD+</li>
+        <li>1 FAD</li>
+      </ul>
+      <p>
+        Setiap putaran secara konseptual menghasilkan 1 ATP, 3 NADH, 1 FADH2, dan 2 CO2.
+        Oksigen tidak digunakan langsung di Siklus Krebs, tetapi ketersediaannya penting agar proses respirasi sel berjalan optimal.
+      </p>
+    </section>
+
+    <section class="card image-card">
+      <h2>Gambar Konseptual Siklus Krebs</h2>
+      <p>Ilustrasi berikut menunjukkan hubungan sederhana antara mitokondria, Asetil-KoA, Siklus Krebs, dan hasil utamanya.</p>
+      <div class="image-wrap">
+        <svg class="krebs-image" viewBox="0 0 900 420" role="img" aria-label="Gambar konseptual Siklus Krebs di dalam mitokondria">
+          <defs>
+            <linearGradient id="mitoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dcfce7"/>
+              <stop offset="100%" stop-color="#bfdbfe"/>
+            </linearGradient>
+            <linearGradient id="cycleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#0ea5e9"/>
+            </linearGradient>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#15803d"/>
+            </marker>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.16"/>
+            </filter>
+          </defs>
+
+          <rect x="15" y="20" width="870" height="370" rx="48" fill="url(#mitoGradient)" stroke="#86efac" stroke-width="4" filter="url(#softShadow)"/>
+          <path d="M75 125 C140 70, 205 185, 280 125 S420 80, 500 130 S650 190, 755 120" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity="0.75"/>
+          <path d="M75 270 C145 205, 210 320, 300 250 S460 210, 555 275 S690 335, 805 245" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity="0.65"/>
+
+          <text x="55" y="60" class="svg-label" font-size="24">Mitokondria</text>
+          <text x="55" y="88" class="svg-small" font-size="16">Tempat Siklus Krebs berlangsung</text>
+
+          <g class="svg-float">
+            <rect x="55" y="160" width="135" height="58" rx="18" fill="#ffffff" stroke="#22c55e" stroke-width="3"/>
+            <text x="82" y="194" class="svg-label" font-size="18">Asetil-KoA</text>
+          </g>
+
+          <line x1="200" y1="190" x2="318" y2="190" stroke="#15803d" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+          <g class="svg-pulse">
+            <circle cx="450" cy="210" r="105" fill="#f0fdf4" stroke="url(#cycleGradient)" stroke-width="14"/>
+            <path d="M450 105 A105 105 0 0 1 555 210" fill="none" stroke="#facc15" stroke-width="14" stroke-linecap="round"/>
+            <polygon points="555,210 536,199 539,222" fill="#facc15"/>
+            <text x="392" y="204" class="svg-label" font-size="22">Siklus</text>
+            <text x="393" y="234" class="svg-label" font-size="22">Krebs</text>
+          </g>
+
+          <g>
+            <rect x="675" y="95" width="145" height="48" rx="16" fill="#eff6ff" stroke="#38bdf8" stroke-width="3"/>
+            <text x="708" y="126" class="svg-label" font-size="18">NADH</text>
+
+            <rect x="675" y="155" width="145" height="48" rx="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="3"/>
+            <text x="704" y="186" class="svg-label" font-size="18">FADH2</text>
+
+            <rect x="675" y="215" width="145" height="48" rx="16" fill="#fef9c3" stroke="#eab308" stroke-width="3"/>
+            <text x="719" y="246" class="svg-label" font-size="18">ATP</text>
+
+            <rect x="675" y="275" width="145" height="48" rx="16" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/>
+            <text x="719" y="306" class="svg-label" font-size="18">CO2</text>
+          </g>
+
+          <line x1="560" y1="155" x2="665" y2="118" stroke="#0369a1" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+          <line x1="565" y1="190" x2="665" y2="178" stroke="#15803d" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+          <line x1="565" y1="225" x2="665" y2="238" stroke="#a16207" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+          <line x1="555" y1="260" x2="665" y2="298" stroke="#b91c1c" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+          <g>
+            <circle cx="330" cy="105" r="25" fill="#dbeafe" stroke="#0ea5e9" stroke-width="3"/>
+            <text x="313" y="112" class="svg-label" font-size="17">NAD+</text>
+            <circle cx="575" cy="330" r="25" fill="#dcfce7" stroke="#22c55e" stroke-width="3"/>
+            <text x="559" y="337" class="svg-label" font-size="17">FAD</text>
+          </g>
+
+          <text x="270" y="372" class="svg-small" font-size="16">Gambar ini bersifat konseptual: memperlihatkan alur bahan masuk dan produk keluar dari siklus.</text>
+        </svg>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const acetylSlider = document.getElementById("acetyl");
+    const nadSlider = document.getElementById("nad");
+    const fadSlider = document.getElementById("fad");
+    const oxygenSelect = document.getElementById("oxygen");
+
+    const acetylValue = document.getElementById("acetylValue");
+    const nadValue = document.getElementById("nadValue");
+    const fadValue = document.getElementById("fadValue");
+
+    const turnsOutput = document.getElementById("turnsOutput");
+    const atpOutput = document.getElementById("atpOutput");
+    const nadhOutput = document.getElementById("nadhOutput");
+    const fadhOutput = document.getElementById("fadhOutput");
+    const co2Output = document.getElementById("co2Output");
+    const statusOutput = document.getElementById("statusOutput");
+    const limiterOutput = document.getElementById("limiterOutput");
+    const cycleDisplay = document.getElementById("cycleDisplay");
+
+    const resetBtn = document.getElementById("resetBtn");
+    const optimalBtn = document.getElementById("optimalBtn");
+
+    const outputItems = [
+      { output: turnsOutput, box: document.getElementById("turnsBox"), previous: null },
+      { output: atpOutput, box: document.getElementById("atpBox"), previous: null },
+      { output: nadhOutput, box: document.getElementById("nadhBox"), previous: null },
+      { output: fadhOutput, box: document.getElementById("fadhBox"), previous: null },
+      { output: co2Output, box: document.getElementById("co2Box"), previous: null }
+    ];
+
+    function findLimitingMaterials(acetyl, nad, fad, turns) {
+      const capacities = {
+        "Asetil-KoA": acetyl,
+        "NAD+": Math.floor(nad / 3),
+        "FAD": fad
+      };
+
+      const limiting = [];
+
+      for (const material in capacities) {
+        if (capacities[material] === turns) {
+          limiting.push(material);
+        }
+      }
+
+      return limiting;
+    }
+
+    function setOutputValue(item, value) {
+      const newValue = String(value);
+
+      if (item.previous !== null && item.previous !== newValue) {
+        item.box.classList.remove("highlight");
+        void item.box.offsetWidth;
+        item.box.classList.add("highlight");
+
+        setTimeout(function() {
+          item.box.classList.remove("highlight");
+        }, 450);
+      }
+
+      item.output.textContent = newValue;
+      item.previous = newValue;
+    }
+
+    function updateCycleAnimation(turns, oxygen, acetyl, nad, fad) {
+      const isActive = turns > 0 && oxygen === "tersedia";
+      const isOptimal = acetyl === 5 && nad === 10 && fad === 5 && oxygen === "tersedia";
+
+      cycleDisplay.classList.toggle("active", isActive);
+      cycleDisplay.classList.toggle("stopped", !isActive);
+      cycleDisplay.classList.toggle("optimal", isOptimal);
+    }
+
+    function updateSimulation() {
+      const acetyl = Number(acetylSlider.value);
+      const nad = Number(nadSlider.value);
+      const fad = Number(fadSlider.value);
+      const oxygen = oxygenSelect.value;
+
+      acetylValue.textContent = acetyl;
+      nadValue.textContent = nad;
+      fadValue.textContent = fad;
+
+      const turns = Math.min(acetyl, Math.floor(nad / 3), fad);
+      const atp = turns;
+      const nadh = turns * 3;
+      const fadh2 = turns;
+      const co2 = turns * 2;
+
+      setOutputValue(outputItems[0], turns);
+      setOutputValue(outputItems[1], atp);
+      setOutputValue(outputItems[2], nadh);
+      setOutputValue(outputItems[3], fadh2);
+      setOutputValue(outputItems[4], co2);
+
+      updateCycleAnimation(turns, oxygen, acetyl, nad, fad);
+
+      const limitingMaterials = findLimitingMaterials(acetyl, nad, fad, turns);
+
+      if (oxygen === "tidak") {
+        statusOutput.className = "status warning";
+        statusOutput.textContent = "Status proses: Oksigen tidak tersedia, sehingga siklus tidak berjalan optimal.";
+      } else if (turns === 0) {
+        statusOutput.className = "status bad";
+        statusOutput.textContent = "Status proses: Siklus belum dapat berjalan karena ada bahan pembatas.";
+      } else {
+        statusOutput.className = "status good";
+        statusOutput.textContent = "Status proses: Siklus aktif. Lingkaran berputar dan tahap menyala bergantian.";
+      }
+
+      if (turns === 0) {
+        limiterOutput.textContent = "Bahan pembatas: " + limitingMaterials.join(", ") + ". Jumlah bahan belum cukup untuk 1 putaran penuh.";
+      } else {
+        limiterOutput.textContent = "Bahan pembatas: " + limitingMaterials.join(", ") + ". Bahan ini menentukan jumlah maksimum putaran.";
+      }
+    }
+
+    function resetSimulation() {
+      acetylSlider.value = 1;
+      nadSlider.value = 1;
+      fadSlider.value = 1;
+      oxygenSelect.value = "tersedia";
+      updateSimulation();
+    }
+
+    function setOptimalCondition() {
+      acetylSlider.value = 5;
+      nadSlider.value = 10;
+      fadSlider.value = 5;
+      oxygenSelect.value = "tersedia";
+      updateSimulation();
+    }
+
+    acetylSlider.addEventListener("input", updateSimulation);
+    nadSlider.addEventListener("input", updateSimulation);
+    fadSlider.addEventListener("input", updateSimulation);
+    oxygenSelect.addEventListener("change", updateSimulation);
+
+    resetBtn.addEventListener("click", resetSimulation);
+    optimalBtn.addEventListener("click", setOptimalCondition);
+
+    updateSimulation();
+  </script>
+</body>
+</html>
